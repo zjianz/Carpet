@@ -1,0 +1,46 @@
+# Python 字节码 / 缓存
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# 虚拟环境
+venv/
+env/
+.env/
+.venv/
+
+# 依赖文件（锁文件通常不提交）
+requirements.lock
+Pipfile.lock
+
+# IDE / 编辑器
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# 构建产物
+dist/
+build/
+*.egg-info/
+*.egg
+.eggs/
+
+# 测试 / 覆盖率
+.pytest_cache/
+.coverage
+htmlcov/
+coverage/
+test.*
+draft.*
+
+
+# 工具
+.mypy_cache/
+.ruff_cache/
+
+# 输出文件
+output/
