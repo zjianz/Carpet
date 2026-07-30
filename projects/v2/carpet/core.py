@@ -51,8 +51,7 @@ def Lissajous_init(nx: int, ny: int) -> List[int]:
     x  = np.arange(1, nx + 1)
     rx = np.where(x & 1, x, 2 * nx + 1 - x)
     q  = ((rx - 1) * dy * ny + 1) % (2 * nx * ny)
-    result = np.where(q <= nx * ny, 1, 0)
-    return result
+    return q <= nx * ny
 
 
 if __name__ == "__main__":
