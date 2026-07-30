@@ -1,26 +1,30 @@
 
 from __future__ import annotations
-from typing import List, Generator
+from typing import List, Generator, Iterable
 import numpy as np
+from numpy.typing import NDArray
 
-def sim_grid(init_state: List[int], init_height: int = 1) -> Generator:
-    height = init_height
-    state  = list(init_state)
-    length = len(init_state)
-    while True:
-        yield list(state)
-        for x in range(height % 2, length + 1, 2):
-            if x == 0:
-                state[x] = 1 - state[x]
-            elif x == length:
-                state[x-1] = 1 - state[x-1]
-            else: 
-                flip = state[x-1] + state[x] != 1
-                if flip:
-                    state[x-1] = 1 - state[x-1]
-                    state[x]   = 1 - state[x]
-        height += 1
+class Cellular:
+    def __init__(self, init_state: Iterable[np.bool_], offset: int = 0):
+        self.state : NDArray[np.bool_] = np.asarray(init_state, dtype=np.bool_, copy=True)
+        self.offset: int = offset
+        self.len   : int = self.state.shape[0]
 
+        assert offset in [0,1], f"offset {offset} should be 0 or 1"
+
+    def evolve(self):
+        left   = self.state[self.offset:-1:2]
+        right  = self.state[self.offset+1::2]
+        tmp    = left.copy()
+
+        left[:]  = ~right
+        right[:] = ~tmp
+
+        if self.offset == 1:
+            self.state[0] ^= True
+        if (self.len & 1) != self.offset:
+            self.state[-1] ^= True
+        self.offset ^= 1
 
 def Lissajous_init(nx: int, ny: int) -> List[int]:
 
@@ -56,17 +60,16 @@ if __name__ == "__main__":
     ny = 96
     print(nx, ny)
     init_state = Lissajous_init(nx, ny)
-    gen = sim_grid(init_state)
+    cell = Cellular(init_state)
     def parse_char(indicator, sign):
-        if indicator == 0:
+        if not indicator:
             return " "
-        if indicator == 1:
+        else:
             if sign % 2 == 1:
                 return "/"
             else:
                 return "\\"
             
-    for i, state in enumerate(gen):
-        print("".join([parse_char(state[k], i + k) for k in range(len(state))]))
-        if i >= ny * 2:
-            break
+    for i in range(2 * ny):
+        print("".join([parse_char(cell.state[k], i + k) for k in range(cell.len)]))
+        cell.evolve()
